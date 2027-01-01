@@ -543,6 +543,112 @@ function buildEnhanceScript({ cssText, bridgeUrl, token, initialState }) {
       document.body.appendChild(host);
     }
 
+    // ── 小窗全画面平滑拖拽（顶栏空白处 + 视频画面均可直接拖动，单击仍正常暂停/播放） ──
+    function installMiniWindowDrag() {
+      let dragState = null;
+      let suppressNextClick = false;
+      let moveRaf = false;
+      let pendingPos = null;
+
+      function flushMove(save = false) {
+        if (!pendingPos) return;
+        const payload = { ...pendingPos, moveOnly: true, save };
+        pendingPos = null;
+        callBridge('/api/bounds', payload).catch(() => {});
+      }
+
+      document.addEventListener('click', e => {
+        if (suppressNextClick) {
+          suppressNextClick = false;
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+
+      document.addEventListener('pointerdown', e => {
+        if (!state.miniMode || e.button !== 0) return;
+        const target = e.target;
+        if (!target || typeof target.closest !== 'function') return;
+        // 排除交互控件、底部控制条、边角缩放热区及弹窗
+        if (target.closest('button, input, a, select, textarea, .player-controls, .hg-mini-resizers, .speed-menu, .danmaku-panel, .hg-theme-popover')) {
+          return;
+        }
+        if (!target.closest('.video-stage, .player-header')) return;
+
+        const session = {
+          pointerId: e.pointerId,
+          startX: e.screenX,
+          startY: e.screenY,
+          lastX: e.screenX,
+          lastY: e.screenY,
+          moved: false,
+          startBounds: null,
+          cancelled: false,
+        };
+        dragState = session;
+
+        callBridge('/api/bounds', null, 'GET').then(bounds => {
+          if (session.cancelled || dragState !== session) return;
+          if (!bounds || !Number.isFinite(bounds.x) || !Number.isFinite(bounds.y)) return;
+          session.startBounds = bounds;
+          if (session.moved) {
+            pendingPos = {
+              x: Math.round(bounds.x + (session.lastX - session.startX)),
+              y: Math.round(bounds.y + (session.lastY - session.startY)),
+            };
+            flushMove(false);
+          }
+        }).catch(() => {});
+      }, true);
+
+      window.addEventListener('pointermove', e => {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        dragState.lastX = e.screenX;
+        dragState.lastY = e.screenY;
+        const dx = e.screenX - dragState.startX;
+        const dy = e.screenY - dragState.startY;
+        if (!dragState.moved) {
+          if (Math.hypot(dx, dy) < 4) return;
+          dragState.moved = true;
+          document.documentElement.dataset.hgMiniDragging = '1';
+        }
+        if (!dragState.startBounds) return;
+        pendingPos = {
+          x: Math.round(dragState.startBounds.x + dx),
+          y: Math.round(dragState.startBounds.y + dy),
+        };
+        if (!moveRaf) {
+          moveRaf = true;
+          requestAnimationFrame(() => {
+            moveRaf = false;
+            flushMove(false);
+          });
+        }
+      }, true);
+
+      const endWindowDrag = e => {
+        if (!dragState || (e && e.pointerId !== undefined && e.pointerId !== dragState.pointerId)) return;
+        const wasMoved = dragState.moved;
+        dragState.cancelled = true;
+        dragState = null;
+        delete document.documentElement.dataset.hgMiniDragging;
+        if (wasMoved) {
+          suppressNextClick = true;
+          setTimeout(() => { suppressNextClick = false; }, 120);
+          if (pendingPos) {
+            flushMove(true);
+          } else {
+            callBridge('/api/bounds', { save: true }).catch(() => {});
+          }
+        }
+      };
+
+      window.addEventListener('pointerup', endWindowDrag, true);
+      window.addEventListener('pointercancel', endWindowDrag, true);
+      window.addEventListener('blur', () => endWindowDrag(), true);
+    }
+    installMiniWindowDrag();
+
     function injectTheaterMiniButton() {
       const theater = document.querySelector('.theater-view');
       if (!theater) {
@@ -949,7 +1055,9 @@ function register({ app, pluginDir }) {
           if (req.method === 'POST' && req.url === '/api/bounds') {
             const body = await readBody(req);
             if (activeWindow && !activeWindow.isDestroyed() && miniMode) {
-              if (Number.isFinite(body.width) && Number.isFinite(body.height)) {
+              if (body.moveOnly && Number.isFinite(body.x) && Number.isFinite(body.y)) {
+                try { activeWindow.setPosition(Math.round(body.x), Math.round(body.y), false); } catch (_) {}
+              } else if (Number.isFinite(body.width) && Number.isFinite(body.height)) {
                 const next = {
                   x: Math.round(Number.isFinite(body.x) ? body.x : activeWindow.getBounds().x),
                   y: Math.round(Number.isFinite(body.y) ? body.y : activeWindow.getBounds().y),

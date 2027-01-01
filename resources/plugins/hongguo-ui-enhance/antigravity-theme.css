@@ -1362,11 +1362,14 @@
   transform: translateY(-10px) !important;
   pointer-events: none !important;
   transition: opacity 0.2s ease, transform 0.2s ease !important;
-  -webkit-app-region: no-drag;
+  -webkit-app-region: no-drag !important;
+  user-select: none !important;
 }
 
-:root[data-hg-mini="1"][data-hg-mini-hover="1"] .player-header {
-  -webkit-app-region: drag;
+:root[data-hg-mini="1"][data-hg-mini-dragging="1"],
+:root[data-hg-mini="1"][data-hg-mini-dragging="1"] * {
+  cursor: grabbing !important;
+  user-select: none !important;
 }
 
 :root[data-hg-mini="1"] .player-header button,
