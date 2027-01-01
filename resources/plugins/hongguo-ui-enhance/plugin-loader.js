@@ -595,6 +595,8 @@ function buildEnhanceScript({ cssText, bridgeUrl, token, initialState }) {
             pendingPos = {
               x: Math.round(bounds.x + (session.lastX - session.startX)),
               y: Math.round(bounds.y + (session.lastY - session.startY)),
+              width: bounds.width,
+              height: bounds.height,
             };
             flushMove(false);
           }
@@ -616,6 +618,8 @@ function buildEnhanceScript({ cssText, bridgeUrl, token, initialState }) {
         pendingPos = {
           x: Math.round(dragState.startBounds.x + dx),
           y: Math.round(dragState.startBounds.y + dy),
+          width: dragState.startBounds.width,
+          height: dragState.startBounds.height,
         };
         if (!moveRaf) {
           moveRaf = true;
@@ -629,6 +633,12 @@ function buildEnhanceScript({ cssText, bridgeUrl, token, initialState }) {
       const endWindowDrag = e => {
         if (!dragState || (e && e.pointerId !== undefined && e.pointerId !== dragState.pointerId)) return;
         const wasMoved = dragState.moved;
+        const lockedBounds = dragState.startBounds ? {
+          x: Math.round(dragState.startBounds.x + (dragState.lastX - dragState.startX)),
+          y: Math.round(dragState.startBounds.y + (dragState.lastY - dragState.startY)),
+          width: dragState.startBounds.width,
+          height: dragState.startBounds.height,
+        } : null;
         dragState.cancelled = true;
         dragState = null;
         delete document.documentElement.dataset.hgMiniDragging;
@@ -637,6 +647,8 @@ function buildEnhanceScript({ cssText, bridgeUrl, token, initialState }) {
           setTimeout(() => { suppressNextClick = false; }, 120);
           if (pendingPos) {
             flushMove(true);
+          } else if (lockedBounds) {
+            callBridge('/api/bounds', { ...lockedBounds, moveOnly: true, save: true }).catch(() => {});
           } else {
             callBridge('/api/bounds', { save: true }).catch(() => {});
           }
@@ -1055,20 +1067,21 @@ function register({ app, pluginDir }) {
           if (req.method === 'POST' && req.url === '/api/bounds') {
             const body = await readBody(req);
             if (activeWindow && !activeWindow.isDestroyed() && miniMode) {
-              if (body.moveOnly && Number.isFinite(body.x) && Number.isFinite(body.y)) {
-                try { activeWindow.setPosition(Math.round(body.x), Math.round(body.y), false); } catch (_) {}
-              } else if (Number.isFinite(body.width) && Number.isFinite(body.height)) {
-                const next = {
+              let applied = null;
+              if (Number.isFinite(body.width) && Number.isFinite(body.height)) {
+                applied = {
                   x: Math.round(Number.isFinite(body.x) ? body.x : activeWindow.getBounds().x),
                   y: Math.round(Number.isFinite(body.y) ? body.y : activeWindow.getBounds().y),
                   width: Math.max(200, Math.round(body.width)),
                   height: Math.max(140, Math.round(body.height)),
                 };
-                try { activeWindow.setBounds(next, false); } catch (_) {}
+                try { activeWindow.setBounds(applied, false); } catch (_) {}
+              } else if (body.moveOnly && Number.isFinite(body.x) && Number.isFinite(body.y)) {
+                try { activeWindow.setPosition(Math.round(body.x), Math.round(body.y), false); } catch (_) {}
               }
               if (body.save) {
                 try {
-                  savedMiniBounds[activeAspect] = activeWindow.getBounds();
+                  savedMiniBounds[activeAspect] = applied || activeWindow.getBounds();
                   saveState();
                 } catch (_) {}
               }
