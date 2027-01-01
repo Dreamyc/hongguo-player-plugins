@@ -1,0 +1,1252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>红果云端账号同步</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --bg-glow: radial-gradient(circle at 18% 0%, rgba(0, 122, 255, 0.10), transparent 46%),
+                 radial-gradient(circle at 86% 8%, rgba(88, 86, 214, 0.08), transparent 42%);
+      --card: rgba(255, 255, 255, 0.86);
+      --card-solid: #ffffff;
+      --card-hover: rgba(255, 255, 255, 0.96);
+      --border: rgba(0, 0, 0, 0.08);
+      --divider: rgba(0, 0, 0, 0.06);
+      --text: #1d1d1f;
+      --text-2: #6e6e73;
+      --text-3: #86868b;
+      --accent: #007aff;
+      --accent-hover: #0066d6;
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --green: #34c759;
+      --green-soft: rgba(52, 199, 89, 0.14);
+      --orange: #ff9500;
+      --orange-soft: rgba(255, 149, 0, 0.15);
+      --red: #ff3b30;
+      --red-soft: rgba(255, 59, 48, 0.12);
+      --seg-bg: rgba(118, 118, 128, 0.12);
+      --seg-active: #ffffff;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.04);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.08);
+      --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.22);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #111217;
+      --bg-glow: radial-gradient(circle at 16% 0%, rgba(10, 132, 255, 0.16), transparent 48%),
+                 radial-gradient(circle at 86% 6%, rgba(94, 92, 230, 0.14), transparent 42%);
+      --card: rgba(28, 29, 36, 0.82);
+      --card-solid: #1c1d24;
+      --card-hover: rgba(38, 40, 49, 0.92);
+      --border: rgba(255, 255, 255, 0.09);
+      --divider: rgba(255, 255, 255, 0.07);
+      --text: #f5f5f7;
+      --text-2: #a1a1a6;
+      --text-3: #7c7c82;
+      --accent: #0a84ff;
+      --accent-hover: #3198ff;
+      --accent-soft: rgba(10, 132, 255, 0.18);
+      --green: #30d158;
+      --green-soft: rgba(48, 209, 88, 0.18);
+      --orange: #ff9f0a;
+      --orange-soft: rgba(255, 159, 10, 0.18);
+      --red: #ff453a;
+      --red-soft: rgba(255, 69, 58, 0.16);
+      --seg-bg: rgba(118, 118, 128, 0.24);
+      --seg-active: #2c2d37;
+      --shadow-sm: 0 2px 12px rgba(0, 0, 0, 0.24);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.36);
+      --shadow-modal: 0 28px 72px rgba(0, 0, 0, 0.56);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      background-image: var(--bg-glow);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 20px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* 顶部标题栏 */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 2px 4px;
+    }
+    .topbar-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .app-glyph {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #ff3b30, #ff6b4a);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 16px;
+      box-shadow: 0 6px 16px rgba(255, 59, 48, 0.28);
+      flex-shrink: 0;
+    }
+    .topbar h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .topbar-sub {
+      font-size: 12px;
+      color: var(--text-2);
+      margin-top: 1px;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Apple 卡片 */
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 18px 20px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2);
+      letter-spacing: 0.02em;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* 账号头部卡片 */
+    .account-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .account-profile {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--seg-bg);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      font-size: 20px;
+      color: var(--text-2);
+    }
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .account-meta { min-width: 0; }
+    .account-name-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .account-name {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .account-sub {
+      font-size: 12px;
+      color: var(--text-2);
+      margin-top: 3px;
+    }
+
+    /* 状态胶囊 */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .pill.online { background: var(--green-soft); color: var(--green); }
+    .pill.warn { background: var(--orange-soft); color: var(--orange); }
+    .pill.offline { background: var(--seg-bg); color: var(--text-2); }
+
+    /* 按钮体系 */
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.18s ease, opacity 0.18s ease;
+      white-space: nowrap;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(0, 122, 255, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--seg-bg);
+      color: var(--text);
+    }
+    .btn-secondary:hover:not(:disabled) { background: rgba(118, 118, 128, 0.22); }
+    .btn-danger-soft {
+      background: var(--red-soft);
+      color: var(--red);
+    }
+    .btn-danger-soft:hover:not(:disabled) { opacity: 0.85; }
+    .btn-icon {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--seg-bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    /* 统计指标 */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .stat-box {
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-2);
+    }
+    .stat-value {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+    .path-bar {
+      margin-top: 12px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--seg-bg);
+      font-size: 11.5px;
+      color: var(--text-2);
+      word-break: break-all;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Apple 分段控件 */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      background: var(--seg-bg);
+      border-radius: 12px;
+    }
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 7px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .seg-btn.active {
+      background: var(--seg-active);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.09);
+    }
+    .mode-desc {
+      margin: 10px 2px 14px;
+      font-size: 12.5px;
+      color: var(--text-2);
+    }
+    .sync-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sync-actions .btn-primary { min-width: 128px; }
+
+    /* 结果预览区 */
+    .plan-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--seg-bg);
+      border: 1px solid var(--divider);
+      font-size: 12.5px;
+    }
+    .plan-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .plan-col {
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .plan-col-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-2);
+      margin-bottom: 6px;
+    }
+    .plan-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .metric-chip {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--seg-bg);
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-chip.changed {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Apple 设置列表 */
+    .settings-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--divider);
+    }
+    .setting-row:first-child { padding-top: 2px; }
+    .setting-row:last-child { border-bottom: none; padding-bottom: 2px; }
+    .setting-info { min-width: 0; }
+    .setting-title { font-size: 14px; font-weight: 500; }
+    .setting-desc { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+
+    /* iOS 风格 Switch */
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--seg-bg);
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    .switch input:checked + .slider { background: var(--green); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    select.apple-select {
+      appearance: none;
+      background: var(--seg-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 28px 6px 12px;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      background-image: linear-gradient(45deg, transparent 50%, var(--text-2) 50%),
+                        linear-gradient(135deg, var(--text-2) 50%, transparent 50%);
+      background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+    }
+
+    /* 日志列表 */
+    .log-list {
+      max-height: 168px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .log-item {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: var(--seg-bg);
+    }
+    .log-time {
+      color: var(--text-3);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .log-msg { color: var(--text); word-break: break-word; }
+    .log-item.error .log-msg { color: var(--red); }
+
+    /* 扫码弹窗 Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-backdrop[hidden] { display: none; }
+    .modal-sheet {
+      width: min(360px, 100%);
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow-modal);
+      padding: 24px 24px 22px;
+      text-align: center;
+      animation: sheetIn 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+    @keyframes sheetIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-sheet h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .modal-sheet p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-2);
+    }
+    .qr-frame {
+      margin: 18px auto 14px;
+      width: 216px;
+      height: 216px;
+      border-radius: 18px;
+      background: #ffffff;
+      padding: 12px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.10);
+    }
+    .qr-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .qr-status {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent);
+      min-height: 20px;
+      margin-bottom: 16px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+    .login-tabs {
+      margin: 14px 0 16px;
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .sms-form {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 8px 0 14px;
+    }
+    .apple-input {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--seg-bg);
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .apple-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .sms-code-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .sms-code-row .apple-input { flex: 1; min-width: 0; }
+    .sms-status {
+      font-size: 12.5px;
+      min-height: 18px;
+      color: var(--text-2);
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .sms-status.error { color: var(--red); }
+    .sms-status.ok { color: var(--green); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(28, 28, 30, 0.92);
+      color: #ffffff;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 200;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 520px) {
+      .plan-grid { grid-template-columns: 1fr; }
+      .container { padding: 14px 14px 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="topbar-title">
+        <div class="app-glyph">果</div>
+        <div>
+          <h1>云端账号同步</h1>
+          <div class="topbar-sub">收藏与观看历史 · 本地无侵入同步</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btn-refresh" class="btn btn-icon" title="刷新状态" aria-label="刷新状态">↻</button>
+        <button id="btn-theme" class="btn btn-icon" title="切换浅色/深色外观" aria-label="切换外观">◐</button>
+      </div>
+    </header>
+
+    <!-- 账号卡片 -->
+    <section class="card">
+      <div class="account-row">
+        <div class="account-profile">
+          <div class="avatar" id="avatar-box">👤</div>
+          <div class="account-meta">
+            <div class="account-name-line">
+              <span class="account-name" id="account-name">未登录红果账号</span>
+              <span class="pill offline" id="account-pill"><span class="pill-dot"></span><span id="account-pill-text">未连接</span></span>
+            </div>
+            <div class="account-sub" id="account-sub">使用手机红果短剧 App 扫码即可同步收藏与观看历史</div>
+          </div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btn-login" class="btn btn-primary">登录账号</button>
+          <button id="btn-logout" class="btn btn-danger-soft" hidden>退出登录</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 本地数据统计 -->
+    <section>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">本地收藏</div>
+          <div class="stat-value" id="stat-favorites">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">本地观看历史</div>
+          <div class="stat-value" id="stat-history">0</div>
+        </div>
+      </div>
+      <div class="path-bar">
+        <span id="data-file-path">正在读取播放器数据路径…</span>
+        <button id="btn-restore" class="btn btn-secondary" style="padding:4px 10px; font-size:11.5px;" hidden>恢复同步前备份</button>
+      </div>
+    </section>
+
+    <!-- 同步控制台 -->
+    <section class="card">
+      <div class="section-label">
+        <span>同步方式</span>
+        <span id="watch-badge" class="pill offline" style="display:none;"><span class="pill-dot"></span>后台自动同步中</span>
+      </div>
+
+      <div class="segmented" role="tablist" aria-label="同步模式">
+        <button class="seg-btn active" data-mode="pull" type="button">拉取云端 (Pull)</button>
+        <button class="seg-btn" data-mode="sync" type="button">双向同步 (Sync)</button>
+        <button class="seg-btn" data-mode="push" type="button">推送本地 (Push)</button>
+      </div>
+      <div class="mode-desc" id="mode-desc">仅从红果云端读取收藏与历史并合并到本地，不向红果写入任何数据，最安全。</div>
+
+      <div class="sync-actions">
+        <button id="btn-sync-run" class="btn btn-primary">立即同步</button>
+        <button id="btn-sync-dry" class="btn btn-secondary">预演变更</button>
+      </div>
+
+      <div id="plan-box" class="plan-box" hidden>
+        <div class="plan-head">
+          <span id="plan-title">同步结果</span>
+          <span id="plan-time" style="font-size:11.5px; color:var(--text-3); font-weight:400;"></span>
+        </div>
+        <div class="plan-grid">
+          <div class="plan-col">
+            <div class="plan-col-title">本地播放器变化</div>
+            <div class="plan-metrics" id="plan-local"></div>
+          </div>
+          <div class="plan-col">
+            <div class="plan-col-title">红果云端变化</div>
+            <div class="plan-metrics" id="plan-cloud"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 自动同步设置 -->
+    <section class="card">
+      <div class="section-label"><span>跟随播放器自动同步</span></div>
+      <div class="settings-list">
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-title">退出播放器时自动后台同步</div>
+            <div class="setting-desc">关闭播放器后静默执行一次双向同步，把本机进度与收藏同步到云端</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="cfg-sync-on-exit" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-title">开启后台自动同步</div>
+            <div class="setting-desc">播放器启动时自动在后台运行，退出时自动停止</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="cfg-auto-sync" />
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-title">自动同步策略</div>
+            <div class="setting-desc">「拉取」仅定时更新本地；「双向」同时监听本地收藏与进度变化</div>
+          </div>
+          <select id="cfg-watch-mode" class="apple-select">
+            <option value="pull">仅拉取云端 (Pull)</option>
+            <option value="sync">双向实时同步 (Sync)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-title">定时拉取间隔</div>
+            <div class="setting-desc">降低频率可减少接口风控风险</div>
+          </div>
+          <select id="cfg-interval" class="apple-select">
+            <option value="180">每 3 分钟</option>
+            <option value="300">每 5 分钟（推荐）</option>
+            <option value="600">每 10 分钟</option>
+            <option value="1800">每 30 分钟</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- 同步动态 -->
+    <section class="card">
+      <div class="section-label"><span>最近动态</span></div>
+      <div class="log-list" id="log-list">
+        <div class="log-item"><span class="log-time">--:--</span><span class="log-msg">暂无同步记录</span></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 登录弹窗（支持扫码与手机号验证码） -->
+  <div id="qr-modal" class="modal-backdrop" hidden>
+    <div class="modal-sheet" role="dialog" aria-modal="true" aria-label="登录红果账号">
+      <h2>登录红果账号</h2>
+      <div class="segmented login-tabs" role="tablist" aria-label="登录方式">
+        <button id="tab-login-qr" class="seg-btn active" type="button">扫码登录</button>
+        <button id="tab-login-sms" class="seg-btn" type="button">短信验证码</button>
+      </div>
+
+      <div id="panel-login-qr">
+        <p>打开手机「红果短剧 App」扫一扫确认登录</p>
+        <div class="qr-frame">
+          <img id="qr-img" alt="红果登录二维码" hidden />
+          <span id="qr-loading" style="color:#6e6e73; font-size:13px;">正在获取二维码…</span>
+        </div>
+        <div class="qr-status" id="qr-status">等待扫码</div>
+        <div class="modal-actions">
+          <button id="btn-qr-refresh" class="btn btn-secondary">刷新二维码</button>
+          <button id="btn-qr-close" class="btn btn-secondary">取消</button>
+        </div>
+      </div>
+
+      <div id="panel-login-sms" hidden>
+        <p>输入绑定红果账号的手机号，获取短信验证码登录</p>
+        <div class="sms-form">
+          <input id="sms-mobile" class="apple-input" type="tel" inputmode="tel" autocomplete="tel" placeholder="请输入 11 位手机号（或 +区号 号码）" />
+          <div class="sms-code-row">
+            <input id="sms-code" class="apple-input" type="text" inputmode="numeric" maxlength="8" autocomplete="one-time-code" placeholder="输入短信验证码" />
+            <button id="btn-sms-send" class="btn btn-secondary" type="button">获取验证码</button>
+          </div>
+        </div>
+        <div class="sms-status" id="sms-status">不会保存明文手机号，仅用于本次登录</div>
+        <div class="modal-actions">
+          <button id="btn-sms-verify" class="btn btn-primary" type="button">验证并登录</button>
+          <button id="btn-sms-close" class="btn btn-secondary" type="button">取消</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(location.search);
+      const token = params.get('token') || '';
+      const initialTheme = params.get('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = initialTheme === 'light' ? 'light' : 'dark';
+
+      const MODE_DESC = {
+        pull: '仅从红果云端读取收藏与历史并合并到本地，不向红果写入任何数据，最安全。',
+        sync: '双向三方合并：手机端与电脑端的收藏增删、观看进度互相保持一致。',
+        push: '仅把相对上次快照的本地新增/取消收藏和较新观看进度上传至红果云端。',
+      };
+
+      let selectedMode = 'pull';
+      let currentState = null;
+      let qrToken = null;
+      let qrTimer = null;
+      let loginTab = 'qr';
+      let smsCountdown = 0;
+      let smsTimer = null;
+      let busy = false;
+
+      const $ = id => document.getElementById(id);
+
+      function showToast(text) {
+        const el = $('toast');
+        el.textContent = text;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      async function apiFetch(url, options = {}) {
+        const headers = { ...(options.headers || {}) };
+        if (token) headers['X-Sync-Token'] = token;
+        if (options.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+        const res = await fetch(url, { ...options, headers, cache: 'no-store' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || ('请求失败 (' + res.status + ')'));
+        return data;
+      }
+
+      function formatTime(ts) {
+        if (!ts) return '未知';
+        try { return new Date(ts).toLocaleString('zh-CN', { hour12: false }); } catch { return '未知'; }
+      }
+
+      function renderMetrics(container, group) {
+        container.innerHTML = '';
+        const labels = {
+          addFavorites: '新增收藏',
+          removeFavorites: '取消收藏',
+          updateFavorites: '更新收藏',
+          history: '更新历史',
+        };
+        for (const [key, list] of Object.entries(group || {})) {
+          const count = Array.isArray(list) ? list.length : 0;
+          const span = document.createElement('span');
+          span.className = 'metric-chip' + (count > 0 ? ' changed' : '');
+          span.textContent = (labels[key] || key) + ' ' + count;
+          container.appendChild(span);
+        }
+      }
+
+      function renderPlan(result) {
+        if (!result || !result.plan) return;
+        $('plan-box').hidden = false;
+        const modeText = { pull: '拉取云端', sync: '双向同步', push: '推送本地' }[result.mode] || result.mode;
+        $('plan-title').textContent = (result.dryRun ? '预演计划 · ' : '已完成 · ') + modeText;
+        $('plan-time').textContent = formatTime(result.at || Date.now());
+        renderMetrics($('plan-local'), result.plan.local);
+        renderMetrics($('plan-cloud'), result.plan.cloud);
+      }
+
+      function renderState(state) {
+        currentState = state;
+        const acc = state.account || {};
+        const pill = $('account-pill');
+        const pillText = $('account-pill-text');
+        const avatarBox = $('avatar-box');
+
+        if (acc.logged_in && !acc.expired) {
+          $('account-name').textContent = acc.user?.name || '红果用户';
+          pill.className = 'pill online';
+          pillText.textContent = '已登录';
+          $('account-sub').textContent = '凭据有效期至 ' + formatTime(acc.expires_at);
+          $('btn-login').textContent = '重新扫码';
+          $('btn-login').className = 'btn btn-secondary';
+          $('btn-logout').hidden = false;
+          if (acc.user?.avatar) {
+            avatarBox.innerHTML = '';
+            const img = document.createElement('img');
+            img.src = acc.user.avatar;
+            img.alt = '头像';
+            img.referrerPolicy = 'no-referrer';
+            img.onerror = () => { avatarBox.textContent = '👤'; };
+            avatarBox.appendChild(img);
+          } else {
+            avatarBox.textContent = '👤';
+          }
+        } else if (acc.logged_in && acc.expired) {
+          $('account-name').textContent = acc.user?.name || '红果用户';
+          pill.className = 'pill warn';
+          pillText.textContent = '登录已过期';
+          $('account-sub').textContent = '请重新扫码以恢复收藏与历史同步';
+          $('btn-login').textContent = '重新扫码登录';
+          $('btn-login').className = 'btn btn-primary';
+          $('btn-logout').hidden = false;
+          avatarBox.textContent = '👤';
+        } else {
+          $('account-name').textContent = '未登录红果账号';
+          pill.className = 'pill offline';
+          pillText.textContent = '未连接';
+          $('account-sub').textContent = '支持红果 App 扫码或手机号短信验证码登录';
+          $('btn-login').textContent = '登录账号';
+          $('btn-login').className = 'btn btn-primary';
+          $('btn-logout').hidden = true;
+          avatarBox.textContent = '👤';
+        }
+
+        $('stat-favorites').textContent = String(state.local?.favoritesCount ?? 0);
+        $('stat-history').textContent = String(state.local?.historyCount ?? 0);
+        $('data-file-path').textContent = (state.local?.dataFile || '') + (state.local?.exists ? '' : '（尚不存在）');
+        $('btn-restore').hidden = !state.local?.hasBackup;
+
+        const cfg = state.config || {};
+        $('cfg-sync-on-exit').checked = cfg.syncOnExit !== false;
+        $('cfg-auto-sync').checked = Boolean(cfg.autoSync);
+        $('cfg-watch-mode').value = cfg.watchMode === 'sync' ? 'sync' : 'pull';
+        const intervalStr = String(cfg.interval || 300);
+        if ([...$('cfg-interval').options].some(o => o.value === intervalStr)) {
+          $('cfg-interval').value = intervalStr;
+        }
+
+        const badge = $('watch-badge');
+        if (state.watchRunning) {
+          badge.style.display = 'inline-flex';
+          badge.className = 'pill online';
+        } else {
+          badge.style.display = 'none';
+        }
+
+        const canSync = Boolean(acc.logged_in && !acc.expired) && !busy;
+        $('btn-sync-run').disabled = !canSync;
+        $('btn-sync-dry').disabled = !canSync;
+
+        if (state.lastResult) renderPlan(state.lastResult);
+
+        const logList = $('log-list');
+        logList.innerHTML = '';
+        const logs = Array.isArray(state.logs) && state.logs.length ? state.logs : [{ at: 0, message: '暂无同步记录' }];
+        for (const entry of logs) {
+          const row = document.createElement('div');
+          row.className = 'log-item' + (entry.level === 'error' ? ' error' : '');
+          const t = document.createElement('span');
+          t.className = 'log-time';
+          t.textContent = entry.at ? new Date(entry.at).toLocaleTimeString('zh-CN', { hour12: false }) : '--:--';
+          const m = document.createElement('span');
+          m.className = 'log-msg';
+          m.textContent = entry.message || '';
+          row.append(t, m);
+          logList.appendChild(row);
+        }
+      }
+
+      async function refreshState() {
+        try {
+          const state = await apiFetch('/api/state');
+          renderState(state);
+        } catch (err) {
+          showToast(err.message);
+        }
+      }
+
+      function stopQrPoll() {
+        clearTimeout(qrTimer);
+        qrTimer = null;
+        qrToken = null;
+      }
+
+      function setSmsStatus(text, kind = '') {
+        const el = $('sms-status');
+        el.textContent = text;
+        el.className = 'sms-status' + (kind ? ' ' + kind : '');
+      }
+
+      function startSmsCountdown(seconds) {
+        clearInterval(smsTimer);
+        smsCountdown = Math.max(1, Number(seconds) || 60);
+        const btn = $('btn-sms-send');
+        const update = () => {
+          if (smsCountdown <= 0) {
+            clearInterval(smsTimer);
+            smsTimer = null;
+            btn.disabled = false;
+            btn.textContent = '获取验证码';
+          } else {
+            btn.disabled = true;
+            btn.textContent = smsCountdown + 's 后重发';
+            smsCountdown -= 1;
+          }
+        };
+        update();
+        smsTimer = setInterval(update, 1000);
+      }
+
+      function switchLoginTab(tab) {
+        loginTab = tab === 'sms' ? 'sms' : 'qr';
+        $('tab-login-qr').classList.toggle('active', loginTab === 'qr');
+        $('tab-login-sms').classList.toggle('active', loginTab === 'sms');
+        $('panel-login-qr').hidden = loginTab !== 'qr';
+        $('panel-login-sms').hidden = loginTab !== 'sms';
+        if (loginTab === 'qr') {
+          if (!qrToken) fetchQrCode();
+        } else {
+          stopQrPoll();
+          setTimeout(() => $('sms-mobile').focus(), 40);
+        }
+      }
+
+      function closeLoginModal() {
+        stopQrPoll();
+        $('qr-modal').hidden = true;
+      }
+
+      async function fetchQrCode() {
+        stopQrPoll();
+        $('qr-img').hidden = true;
+        $('qr-loading').hidden = false;
+        $('qr-loading').textContent = '正在获取二维码…';
+        $('qr-status').textContent = '请稍候';
+        try {
+          const data = await apiFetch('/api/login/start', { method: 'POST' });
+          if (loginTab !== 'qr' || $('qr-modal').hidden) return;
+          qrToken = data.token;
+          $('qr-img').src = data.qrcode;
+          $('qr-img').hidden = false;
+          $('qr-loading').hidden = true;
+          $('qr-status').textContent = '请使用手机红果短剧 App 扫码';
+          scheduleQrPoll();
+        } catch (err) {
+          $('qr-loading').textContent = '获取失败';
+          $('qr-status').textContent = err.message;
+        }
+      }
+
+      async function openQrLogin() {
+        $('qr-modal').hidden = false;
+        switchLoginTab(loginTab);
+        if (loginTab === 'qr') await fetchQrCode();
+      }
+
+      async function sendSmsCode() {
+        const mobile = $('sms-mobile').value.trim();
+        if (!mobile) { setSmsStatus('请输入手机号', 'error'); return; }
+        const btn = $('btn-sms-send');
+        btn.disabled = true;
+        setSmsStatus('正在发送验证码…');
+        try {
+          const res = await apiFetch('/api/login/sms/send', {
+            method: 'POST',
+            body: JSON.stringify({ mobile }),
+          });
+          setSmsStatus('验证码已发送至 ' + (res.mobile || '手机'), 'ok');
+          startSmsCountdown(res.retryAfter || 60);
+          $('sms-code').focus();
+        } catch (err) {
+          btn.disabled = smsCountdown > 0;
+          setSmsStatus(err.message, 'error');
+        }
+      }
+
+      async function verifySmsCode() {
+        const code = $('sms-code').value.trim();
+        if (!code) { setSmsStatus('请输入短信验证码', 'error'); return; }
+        const btn = $('btn-sms-verify');
+        btn.disabled = true;
+        btn.textContent = '正在登录…';
+        setSmsStatus('正在校验验证码…');
+        try {
+          const res = await apiFetch('/api/login/sms/verify', {
+            method: 'POST',
+            body: JSON.stringify({ code }),
+          });
+          $('sms-code').value = '';
+          closeLoginModal();
+          showToast('登录成功：' + (res.user?.name || '红果用户'));
+          await refreshState();
+        } catch (err) {
+          setSmsStatus(err.message, 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '验证并登录';
+        }
+      }
+
+      function scheduleQrPoll() {
+        if (!qrToken) return;
+        qrTimer = setTimeout(async () => {
+          if (!qrToken) return;
+          try {
+            const res = await apiFetch('/api/login/poll?qr_token=' + encodeURIComponent(qrToken));
+            if (res.status === 'pending') {
+              $('qr-status').textContent = res.scanned ? '已扫码，请在手机上点击确认' : '请使用手机红果短剧 App 扫码';
+              scheduleQrPoll();
+              return;
+            }
+            stopQrPoll();
+            if (res.status === 'confirmed') {
+              $('qr-modal').hidden = true;
+              showToast('登录成功：' + (res.user?.name || '红果用户'));
+              await refreshState();
+            } else {
+              $('qr-status').textContent = res.message || '二维码已过期，请点击刷新';
+            }
+          } catch (err) {
+            stopQrPoll();
+            $('qr-status').textContent = err.message;
+          }
+        }, 1800);
+      }
+
+      async function runSyncAction(dryRun) {
+        if (busy) return;
+        busy = true;
+        $('btn-sync-run').disabled = true;
+        $('btn-sync-dry').disabled = true;
+        $('btn-sync-run').textContent = dryRun ? '立即同步' : '正在同步…';
+        $('btn-sync-dry').textContent = dryRun ? '正在预演…' : '预演变更';
+        try {
+          const res = await apiFetch('/api/sync', {
+            method: 'POST',
+            body: JSON.stringify({ mode: selectedMode, dryRun }),
+          });
+          renderPlan(res);
+          showToast(dryRun ? '预演完成，未修改任何数据' : (res.written ? '同步完成，播放器将自动更新' : '已是最新，无需更改'));
+          if (!dryRun && res.written && window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'hongguo-sync-updated', mode: selectedMode }, '*');
+          }
+          await refreshState();
+        } catch (err) {
+          showToast(err.message);
+          await refreshState();
+        } finally {
+          busy = false;
+          $('btn-sync-run').textContent = '立即同步';
+          $('btn-sync-dry').textContent = '预演变更';
+          if (currentState) renderState(currentState);
+        }
+      }
+
+      async function saveConfig() {
+        try {
+          const payload = {
+            syncOnExit: $('cfg-sync-on-exit').checked,
+            autoSync: $('cfg-auto-sync').checked,
+            watchMode: $('cfg-watch-mode').value,
+            interval: Number($('cfg-interval').value),
+          };
+          const state = await apiFetch('/api/config', { method: 'POST', body: JSON.stringify(payload) });
+          renderState(state);
+          showToast('设置已保存');
+        } catch (err) {
+          showToast(err.message);
+          await refreshState();
+        }
+      }
+
+      // 事件绑定
+      document.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedMode = btn.dataset.mode;
+          $('mode-desc').textContent = MODE_DESC[selectedMode] || '';
+        });
+      });
+
+      $('btn-theme').addEventListener('click', () => {
+        document.documentElement.dataset.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      });
+      $('btn-refresh').addEventListener('click', refreshState);
+      $('btn-login').addEventListener('click', openQrLogin);
+      $('tab-login-qr').addEventListener('click', () => switchLoginTab('qr'));
+      $('tab-login-sms').addEventListener('click', () => switchLoginTab('sms'));
+      $('btn-qr-refresh').addEventListener('click', fetchQrCode);
+      $('btn-qr-close').addEventListener('click', closeLoginModal);
+      $('btn-sms-close').addEventListener('click', closeLoginModal);
+      $('btn-sms-send').addEventListener('click', sendSmsCode);
+      $('btn-sms-verify').addEventListener('click', verifySmsCode);
+      $('sms-code').addEventListener('keydown', e => { if (e.key === 'Enter') verifySmsCode(); });
+      $('qr-modal').addEventListener('click', e => {
+        if (e.target === $('qr-modal')) closeLoginModal();
+      });
+
+      $('btn-logout').addEventListener('click', async () => {
+        try {
+          const state = await apiFetch('/api/logout', { method: 'POST' });
+          renderState(state);
+          showToast('已退出红果账号');
+        } catch (err) { showToast(err.message); }
+      });
+
+      $('btn-sync-run').addEventListener('click', () => runSyncAction(false));
+      $('btn-sync-dry').addEventListener('click', () => runSyncAction(true));
+      $('cfg-sync-on-exit').addEventListener('change', saveConfig);
+      $('cfg-auto-sync').addEventListener('change', saveConfig);
+      $('cfg-watch-mode').addEventListener('change', saveConfig);
+      $('cfg-interval').addEventListener('change', saveConfig);
+
+      $('btn-restore').addEventListener('click', async () => {
+        if (!confirm('确定要从最近一次同步前的备份恢复 user_data.json 吗？')) return;
+        try {
+          const state = await apiFetch('/api/restore-backup', { method: 'POST' });
+          renderState(state);
+          showToast('已从备份恢复本地数据');
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'hongguo-sync-updated', mode: 'restore' }, '*');
+          }
+        } catch (err) { showToast(err.message); }
+      });
+
+      refreshState();
+      setInterval(() => { if (!document.hidden && !busy) refreshState(); }, 15000);
+    })();
+  </script>
+</body>
+</html>

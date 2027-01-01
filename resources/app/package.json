@@ -1,0 +1,6 @@
+{
+  "name": "hongguo-open-player",
+  "version": "1.19.0",
+  "description": "红果开源播放器插件引导壳（零破坏自动加载 resources/plugins 与原版 app.asar）",
+  "main": "loader.js"
+}

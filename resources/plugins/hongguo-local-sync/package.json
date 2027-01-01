@@ -1,0 +1,14 @@
+{
+  "name": "hongguo-local-sync",
+  "version": "1.0.0",
+  "description": "将红果收藏和观看历史与 hongguo-open-player 本地数据同步",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "commonjs",
+  "engines": { "node": ">=20" },
+  "bin": { "hongguo-local-sync": "src/cli.js" },
+  "scripts": {
+    "start": "node src/cli.js",
+    "test": "node --test test/*.test.js"
+  }
+}

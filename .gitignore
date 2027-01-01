@@ -1,0 +1,13 @@
+.state/
+*.bak
+*.sync.bak
+*.log
+node_modules/
+user_data.json
+session.json
+device.json
+sync_state.json
+ui_config.json
+hongguo-ui-enhance.json
+.DS_Store
+Thumbs.db
